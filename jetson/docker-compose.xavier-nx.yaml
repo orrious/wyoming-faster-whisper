@@ -1,0 +1,46 @@
+services:
+  faster-whisper:
+    build:
+      context: /docker
+      dockerfile: Dockerfile.whisper
+    image: local/wyoming-faster-whisper-nx:ct2-4.4.0
+    container_name: faster-whisper
+    network_mode: host
+    runtime: nvidia
+    gpus: all
+    restart: unless-stopped
+    volumes:
+      - /home/pcoiner/whisper-data:/data
+    command:
+      - --uri
+      - tcp://0.0.0.0:10300
+      - --model
+      - base-int8
+      - --language
+      - en
+      - --device
+      - cuda
+      - --compute-type
+      - int8
+      - --data-dir
+      - /data
+      - --download-dir
+      - /data
+      - --vad-endpointing
+      - "0.7"
+  voice-match:
+    image: local/wyoming-voice-match-nx:1.9.1-cuda11.4
+    container_name: voice-match
+    network_mode: host
+    runtime: nvidia
+    gpus: all
+    restart: unless-stopped
+    volumes:
+      - /docker/voice-match-data:/data
+    command:
+      - --uri
+      - tcp://0.0.0.0:10350
+      - --upstream-uri
+      - tcp://127.0.0.1:10300
+      - --device
+      - cuda
