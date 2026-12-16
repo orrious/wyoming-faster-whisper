@@ -106,3 +106,20 @@ returned “Turn on the living room lamp.”
 Use NX host `10.1.1.80`, port `10300` when adding this service to a
 Wyoming client. The former container was renamed `faster-whisper-legacy`
 and remains stopped. The `echomuse-controller` container is also stopped.
+
+## Xavier CUDA recovery images
+
+From a directory containing both forks on codex/xavier-cuda-guard, build
+on the NX using the existing local CUDA base images described above.
+The update Dockerfiles replace the Python packages without rebuilding CUDA.
+Keep the base images for rollback. The Compose file uses prebuilt tags.
+
+```sh
+docker build -f wyoming-voice-match/Dockerfile.xavier-update -t local/wyoming-voice-match-nx:1.9.1-cuda11.4-guard1 wyoming-voice-match
+docker build -f wyoming-faster-whisper/jetson/Dockerfile.xavier-update -t local/wyoming-faster-whisper-nx:ct2-4.4.0-guard1 wyoming-faster-whisper
+docker compose -p docker -f wyoming-faster-whisper/jetson/docker-compose.xavier-nx.yaml up -d
+```
+
+Voice Match tags known voices and forwards unknown voices untagged.
+It releases unused PyTorch cache above 128 MiB before forwarding.
+Whisper retries a CUDA allocation failure once after 500 ms.

@@ -1,9 +1,6 @@
 services:
   faster-whisper:
-    build:
-      context: /docker
-      dockerfile: Dockerfile.whisper
-    image: local/wyoming-faster-whisper-nx:ct2-4.4.0
+    image: local/wyoming-faster-whisper-nx:ct2-4.4.0-guard1
     container_name: faster-whisper
     network_mode: host
     runtime: nvidia
@@ -29,7 +26,11 @@ services:
       - --vad-endpointing
       - "0.7"
   voice-match:
-    image: local/wyoming-voice-match-nx:1.9.1-cuda11.4
+    environment:
+      TAG_SPEAKER: "true"
+      UPSTREAM_URI: "tcp://127.0.0.1:10300"
+      REQUIRE_SPEAKER_MATCH: "false"
+    image: local/wyoming-voice-match-nx:1.9.1-cuda11.4-guard1
     container_name: voice-match
     network_mode: host
     runtime: nvidia
@@ -40,7 +41,5 @@ services:
     command:
       - --uri
       - tcp://0.0.0.0:10350
-      - --upstream-uri
-      - tcp://127.0.0.1:10300
       - --device
       - cuda

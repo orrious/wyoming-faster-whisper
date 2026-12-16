@@ -1,0 +1,2 @@
+FROM local/wyoming-faster-whisper-nx:ct2-4.4.0
+COPY wyoming_faster_whisper/ /opt/wyoming-faster-whisper/wyoming_faster_whisper/
